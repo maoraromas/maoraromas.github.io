@@ -882,7 +882,7 @@ function crumbs0(id){
   var parts=[],c=cat(id),g=0;while(c&&g<12){parts.unshift(c);c=cat(c.parent);g++}
   return '<nav class="crumbs" aria-label="Ubicación"><button data-cat="">Todo</button>'+parts.map(function(p,i){return '<span class="sep">›</span>'+(i===parts.length-1?'<span>'+esc(p.name)+'</span>':'<button data-cat="'+esc(p.id)+'">'+esc(p.name)+'</button>')}).join("")+'</nav>';
 }
-function crumbs(id){return '<div class="crumbrow">'+crumbs0(id)+'<button class="btn sm shcat" data-act="shareit">'+ICON.share+' Compartir</button></div>'}
+function crumbs(id){return '<div class="crumbrow">'+crumbs0(id)+'</div>'}
 function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
 /* si lo que buscan es un aroma, solo aparecen los productos que tienen ese aroma en stock */
 var _aqC={q:null,r:[]};
@@ -921,7 +921,7 @@ function sortList(list){var s=ui.sort,l=list.slice();
 function scopeList(){var list=visibleProducts().filter(function(p){return matchQ(p,ui.q)});if(ui.cat){var ids=descIds(ui.cat);list=list.filter(function(p){return ids.indexOf(p.cat)>=0})}return list}
 function aromasEnAlcance(){var set={};scopeList().forEach(function(p){if(isColor(p))return;aromasFor(p).forEach(function(a){if(inStockAroma(p,a))set[a]=1})});var out=[];S.aromaGroups.forEach(function(g){g.aromas.forEach(function(a){if(set[a]){out.push(a);delete set[a]}})});return out.concat(Object.keys(set))}
 function filterBar(n){var ar=aromasEnAlcance(),fc=fCount()+(ui.sort?1:0);
-  var h='<div class="fbar"><div class="frow"><button class="btn sm'+(fc?" primary":"")+'" data-act="fopen" aria-expanded="'+(!!ui.fOpen)+'">Ordenar y filtrar'+(fc?' ('+fc+')':'')+' '+(ui.fOpen?'▴':'▾')+'</button><span class="fn small muted">'+n+' producto'+(n===1?'':'s')+'</span></div>';
+  var h='<div class="fbar"><div class="frow"><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm'+(fc?" primary":"")+'" data-act="fopen" aria-expanded="'+(!!ui.fOpen)+'">Ordenar y filtrar'+(fc?' ('+fc+')':'')+' '+(ui.fOpen?'▴':'▾')+'</button>'+(ui.cat?'<button class="btn sm shcat" data-act="shareit">'+ICON.share+' Compartir</button>':'')+'</span><span class="fn small muted">'+n+' producto'+(n===1?'':'s')+'</span></div>';
   if(ui.fOpen)h+='<div class="fpanel"><label class="fsel"><span>Ordenar</span><select id="f-sort" class="input">'+ORDENES.map(function(o){return '<option value="'+o[0]+'"'+(ui.sort===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></label>'+
    (function(){var rest=allAromas().filter(function(a){return ar.indexOf(a)<0});return '<label class="fsel"><span>Aroma</span><select id="f-aroma" class="input"><option value="">Todos los aromas</option>'+(ar.length?'<optgroup label="Listos para entregar">'+ar.map(function(a){return '<option value="'+esc(a)+'"'+(ui.f.aroma===a?" selected":"")+'>'+esc(a)+'</option>'}).join("")+'</optgroup>':'')+(rest.length?'<optgroup label="Sin stock ahora (se hacen a pedido)">'+rest.map(function(a){return '<option value="'+esc(a)+'"'+(ui.f.aroma===a?" selected":"")+'>'+esc(a)+'</option>'}).join("")+'</optgroup>':'')+'</select></label>'})()+
    '<label class="fsel"><span>Precio</span><select id="f-price" class="input">'+PRANGOS.map(function(o){return '<option value="'+o[0]+'"'+(ui.f.price===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></label>'+
