@@ -134,18 +134,36 @@ h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;text-wrap
 .subnav button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .subnav button.on{background:var(--olive-soft);color:var(--ink)}
 .subnav .subcat-btn b{font-weight:800}
-.subcats{border-bottom:1px solid var(--line);background:var(--surface);box-shadow:0 10px 24px rgba(80,62,36,.08)}
-.subcats .wrap{padding-block:12px 16px;display:grid;gap:12px;max-height:70vh;overflow-y:auto}
+.subcats{border-bottom:1px solid var(--line);background:var(--bg);box-shadow:0 12px 28px rgba(80,62,36,.10)}
+.subcats .wrap{padding-block:14px 18px;display:grid;gap:12px;max-height:75vh;overflow-y:auto}
 .subcats button{border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
-.subcats .ccount{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
-.subcats .sc-all{justify-self:start;font-weight:700;padding:7px 14px;border-radius:999px;background:var(--sand)}
-.subcats .sc-all.on,.subcats .sc-top.on,.subcats .sc-subs button.on{background:var(--olive-soft)}
-.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px}
-.sc-col{display:grid;gap:2px;align-content:start;padding:4px 0}
-.sc-top{font-weight:800;font-size:15px;padding:5px 8px;border-radius:8px}
-.sc-subs{display:grid;gap:0}
-.sc-subs button{font-size:14px;color:var(--muted);padding:4px 8px 4px 16px;border-radius:8px}
-.sc-subs button:hover,.sc-top:hover{background:var(--sand);color:var(--ink)}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-head>span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.subcats .sc-all{font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.subcats .sc-all.on{background:var(--olive);color:#fff;border-color:var(--olive)}
+.sc-grid{columns:250px 4;column-gap:10px}
+.sc-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start;break-inside:avoid;margin-bottom:10px}
+.sc-card.on{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive) inset}
+.sc-top{display:flex;align-items:center;gap:12px;padding:2px;border-radius:10px}
+.sc-top img,.sc-ph{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--sand)}
+.sc-ph{display:grid;place-items:center;font-family:var(--f-display,Georgia,serif);font-size:24px;color:var(--olive)}
+.sc-tt{display:grid;gap:1px;min-width:0}
+.sc-tt b{font-size:16px;font-weight:800;line-height:1.2}
+.sc-tt small{font-size:12px;color:var(--olive);font-weight:700}
+.sc-top:hover b{text-decoration:underline}
+.sc-subs{display:flex;flex-wrap:wrap;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+.subcats .sc-subs button{font-size:13px;font-weight:600;color:var(--ink);padding:5px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.subcats .sc-subs button:hover{border-color:var(--olive)}
+.subcats .sc-subs button.on{background:var(--olive-soft);border-color:var(--olive)}
+@media (max-width:600px){.sc-grid{columns:1}.sc-top img,.sc-ph{width:44px;height:44px}}
+/* lista lateral: categorías principales vs subcategorías */
+.cat-list>.ctree>li{border-top:1px solid var(--line);padding:3px 0}
+.cat-list>.ctree>li:first-child{border-top:0}
+.cat-list>.ctree>li>.crow .cname{font-weight:800;font-size:15px}
+.cat-list .ctree .ctree{margin:0 0 4px 6px;padding-left:2px;border-left:2px solid var(--olive-soft)}
+.cat-list .ctree .ctree .cname{font-weight:500;color:var(--muted);font-size:14px;padding-block:5px}
+.cat-list .ctree .ctree .crow.on .cname,.cat-list .ctree .ctree .crow.inpath .cname{color:var(--ink);font-weight:700}
+.cat-list .ctree .ctree .ctree .cname{font-size:13px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .acard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
 .acard h3{font-size:22px}.acard p{margin:0;color:var(--ink)}
@@ -604,8 +622,11 @@ function faqPage(){var f=S.settings.faq||[];
   var h='<section class="section"><h1 class="cat-title">Preguntas frecuentes</h1></section><section class="faq">'+(f.length?f.map(function(x){return '<details class="faqi"><summary>'+esc(x.q)+'</summary><div>'+tipsHTML(faqText(x.a))+'</div></details>'}).join(""):'<div class="empty">Todavía no hay preguntas cargadas.</div>')+'</section>';
   h+='<section class="section"><div class="info-box" style="max-width:520px"><h3>¿Te quedó alguna duda?</h3><p class="muted" style="margin:0">Escribinos y te respondemos.</p><a class="btn primary" href="https://wa.me/'+esc(S.settings.whatsapp)+'" target="_blank" rel="noopener">'+ICON.wa+' Escribir por WhatsApp</a></div></section>';
   return h}
+function catThumb(c){if(c.photo)return c.photo;if(c.cover)return c.cover;var ids=descIds(c.id),p=visibleProducts().filter(function(x){return ids.indexOf(x.cat)>=0&&x.photos&&x.photos.length})[0];return p?p.photos[0]:""}
 function subnav(){var pg=ui.page||"",cur=!pg&&ui.cat?cat(ui.cat):null;var h='<nav class="subnav" aria-label="Secciones"><div class="wrap"><button data-act="subcats" class="subcat-btn'+(!pg?" on":"")+'" aria-expanded="'+(ui.subCats?"true":"false")+'">Categorías'+(cur?': <b>'+esc(cur.name)+'</b>':'')+' <span aria-hidden="true">'+(ui.subCats?"▴":"▾")+'</span></button>'+(BX().enabled&&boxProd()?[["box","Armá tu box"]]:[]).concat([["aromas","Guía de aromas"],["faq","Preguntas frecuentes"]]).map(function(x){return '<button data-pg="'+x[0]+'" class="'+(pg===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></nav>';
-  if(ui.subCats){h+='<div class="subcats"><div class="wrap"><button class="sc-all'+(!pg&&!ui.cat?" on":"")+'" data-cat="">Todos los productos <span class="ccount">'+visibleProducts().length+'</span></button><div class="sc-grid">'+kids(null).filter(function(k){return catShown(k.id)}).map(function(k){var sub=kids(k.id).filter(function(x){return catShown(x.id)});return '<div class="sc-col"><button class="sc-top'+(ui.cat===k.id&&!pg?" on":"")+'" data-cat="'+esc(k.id)+'">'+esc(k.name)+' <span class="ccount">'+countIn(k.id)+'</span></button>'+(sub.length?'<div class="sc-subs">'+sub.map(function(x){return '<button class="'+(ui.cat===x.id&&!pg?"on":"")+'" data-cat="'+esc(x.id)+'">'+esc(x.name)+'</button>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div></div></div>'}
+  if(ui.subCats){h+='<div class="subcats"><div class="wrap"><div class="sc-head"><span>Elegí una categoría</span><button class="sc-all'+(!pg&&!ui.cat?" on":"")+'" data-cat="">Ver todos los productos ('+visibleProducts().length+')</button></div><div class="sc-grid">'+kids(null).filter(function(k){return catShown(k.id)}).map(function(k){var sub=kids(k.id).filter(function(x){return catShown(x.id)}),im=catThumb(k),on=!pg&&ui.cat===k.id;
+    return '<div class="sc-card'+(on||(!pg&&sub.some(function(x){return descIds(x.id).indexOf(ui.cat)>=0}))?" on":"")+'"><button class="sc-top" data-cat="'+esc(k.id)+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<span class="sc-ph" aria-hidden="true">'+esc(String(k.name).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,"").charAt(0))+'</span>')+'<span class="sc-tt"><b>'+esc(k.name)+'</b><small>'+countIn(k.id)+' producto'+(countIn(k.id)===1?'':'s')+(sub.length?' · ver todo ›':' ›')+'</small></span></button>'+
+      (sub.length?'<div class="sc-subs">'+sub.map(function(x){return '<button class="'+(!pg&&ui.cat===x.id?"on":"")+'" data-cat="'+esc(x.id)+'">'+esc(x.name)+'</button>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div></div></div>'}
   return h}
 /* productos relacionados: complementos (refill, accesorios) y parecidos de la misma categoría */
 function relatedFor(p){var top=topOf(p.cat),vis=visibleProducts().filter(function(x){return baseId(x.id)!==baseId(p.id)}),out=[],seen={};
