@@ -588,6 +588,13 @@ function quizHTML(){var q=ui.quiz,h='<section class="quiz" id="quiz">';
     '<div class="toolbar">'+(q.step?'<button class="btn ghost sm" data-act="quizback">‹ Atrás</button>':'')+(Q.multi?'<button class="btn primary sm" data-act="quiznext"'+((cur||[]).length?'':' disabled')+'>Siguiente ›</button>':'')+'</div>';
   return h+'</section>'}
 function aromasPage(){var h='<section class="section"><h1 class="cat-title">Guía de aromas</h1><p class="muted" style="max-width:60ch;margin:6px 0 0">Online no se puede oler, así que te contamos cómo es cada aroma. Si no sabés por cuál ir, hacé el test y te recomendamos.</p></section>';
+  h+='<section class="section" style="padding-bottom:0"><label class="search" style="max-width:520px">'+ICON.search+'<input id="aq-s" type="search" placeholder="Buscá un aroma por su nombre (ej.: vainilla, lavanda)" value="'+esc(ui.aq||"")+'" aria-label="Buscar aroma" autocomplete="off"></label></section>';
+  h+='<div id="aromas-res">'+aromasRes()+'</div>';
+  return h}
+function aNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function aromasRes(){var q=aNorm(ui.aq),h="";
+  if(q){var hits=[];S.aromaGroups.forEach(function(g){g.aromas.forEach(function(a){if(aNorm(a).indexOf(q)>=0&&hits.indexOf(a)<0)hits.push(a)})});
+    return '<section class="section"><div class="sec-head"><h2>'+(hits.length?hits.length+' aroma'+(hits.length>1?'s':'')+' con “'+esc(ui.aq.trim())+'”':'Sin resultados')+'</h2><button class="link" data-act="aqclear">Ver todos</button></div>'+(hits.length?'<div class="agrid">'+hits.map(function(a){return aromaCard(a," ")}).join("")+'</div>':'<p class="muted">No encontramos un aroma con ese nombre. Probá con otra palabra o consultanos por WhatsApp.</p>')+'</section>'}
   h+=quizHTML();
   S.aromaGroups.forEach(function(g){if(!g.aromas.length)return;h+='<section class="section"><div class="sec-head"><h2>'+esc(g.name)+'</h2></div><div class="agrid">'+g.aromas.map(function(a){return aromaCard(a)}).join("")+'</div></section>'});
   return h}
@@ -1694,6 +1701,7 @@ if(d.phc!==undefined){var ed2=ui.editing,ix=+d.phc;queueCrop([ed2.p.photos[ix]],
     case "vpclose":if(t.classList.contains("overlay")&&ev.target.closest("[data-stop]"))break;ui.verPed=null;try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}render();break;
     case "copyvp":if(ui.verPed&&ui.verPed.sn)copyText(ui.verPed.sn.text||"","Detalle copiado");break;
     case "mpmail":(function(){var el=document.getElementById("mp-mail"),m=String(el&&el.value||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){toast("Escribí un mail válido");return}fetch(PEDIDOS_URL+"?mail="+encodeURIComponent(m)).then(function(){toast("Listo. Si hay pedidos con ese mail, te llegan en unos minutos.")},function(){toast("No se pudo enviar. Probá de nuevo en un rato.")})})();break;
+    case "aqclear":ui.aq="";render();var ai=document.getElementById("aq-s");if(ai)ai.focus();break;
     case "addclose":if(t.classList.contains("overlay")&&ev.target.closest("[data-stop]"))break;ui.added=null;render();break;
     case "addcart":ui.added=null;ui.cartOpen=true;render();refreshSendLink();break;
     case "mpclose":if(t.classList.contains("overlay")&&ev.target.closest("[data-stop]"))break;ui.misPed=false;render();break;
@@ -1745,6 +1753,7 @@ function showCartErr(msg){var el=document.getElementById("cart-err");if(el){el.t
 
 app.addEventListener("input",function(ev){
   var t=ev.target,d=t.dataset;
+  if(t.id==="aq-s"){ui.aq=t.value;var ar=document.getElementById("aromas-res");if(ar)ar.innerHTML=aromasRes();return}
   if(t.id==="q"){ui.q=t.value;trkSearch();document.getElementById("results").innerHTML=renderResults();return}
   if(t.id==="bw-g"&&ui.modal){var gg=Math.round(parseFloat(t.value)||0);ui.modal.variant=(gg>0?gg:"")+" g";ui.modal.bwVela="";var pp=prod(ui.modal.pid),pe=document.querySelector(".pd-price");if(pe&&pp&&gg>0)pe.firstChild.textContent=fmt(unitPrice(pp,ui.modal.variant,ui.modal.extras)*ui.modal.qty);var sv=document.getElementById("bw-vela");if(sv)sv.value="";return}
   if(d.cf){cart[d.cf]=t.value;saveCart();var el=document.getElementById("cart-err");if(el)el.hidden=true;refreshSendLink();return}
