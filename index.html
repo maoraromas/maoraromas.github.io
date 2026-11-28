@@ -80,7 +80,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;text-wrap
 .chips.sub .chip{font-size:13px;padding:5px 12px;background:transparent}
 .chips.sub .chip.on{background:var(--olive-soft);color:var(--ink);border-color:var(--olive)}
 /* category list */
-.shop-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start;padding-top:14px}
+.shop-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:16px;align-items:start;padding-top:14px}
 @media (min-width:860px){.shop-grid{grid-template-columns:260px minmax(0,1fr);gap:28px}}
 .side{min-width:0}
 @media (min-width:860px){.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);max-height:calc(100vh - 96px);overflow:auto}}
@@ -824,14 +824,13 @@ function renderStore(){
   if(wsOn())h+='<div class="wsbar"><span><strong>Estás viendo precios mayoristas.</strong> '+esc(wsCond())+'</span><button class="btn sm ghost" data-act="wsexit">Salir</button></div>';
   var hc=heroCat();
   if(hc)h+='<section class="hero"><div class="hero-img">'+(hc.img?'<img src="'+hc.img+'" alt="'+esc(hc.c.name)+'">':(S.settings.cover?'<img src="'+S.settings.cover+'" alt="">':HERO_ART))+'</div><div class="hero-txt"><h1>'+esc(hc.c.name)+'</h1>'+(hc.c.desc?'<div class="hero-desc">'+tipsHTML(hc.c.desc)+'</div>':'')+
-    '<div class="hero-notes"><button class="note shbtn" data-act="shareit">'+ICON.share+'Compartir</button><span class="note">'+ICON.truck+'Envíos a todo el país</span><span class="note">'+ICON.pin+'Showroom en Justiniano Posse</span></div></div></section>';
+    '</div></section>';
   else h+='<section class="hero"><div class="hero-img">'+(S.settings.cover?'<img src="'+S.settings.cover+'" alt="">':HERO_ART)+'</div><div class="hero-txt"><h1>'+esc(S.settings.tagline)+'</h1><p>'+esc(S.settings.intro)+'</p>'+
-    '<div class="hero-notes"><button class="note shbtn" data-act="shareit">'+ICON.share+'Compartir</button><span class="note">'+ICON.truck+'Envíos a todo el país</span><span class="note">'+ICON.pin+'Showroom en Justiniano Posse</span></div></div></section>';
+    '<div class="hero-notes"><button class="note shbtn" data-act="shareit">'+ICON.share+'Compartir</button></div></div></section>';
   if(!ui.cat&&!ui.q)h+=revStrip();
   // category list + results
   var cur=ui.cat?cat(ui.cat):null;
-  h+='<div class="shop-grid"><aside class="side"><button class="cat-toggle" data-act="togglecats" aria-expanded="'+(ui.catsOpen?"true":"false")+'"><span>Categorías</span><span class="cur">'+esc(cur?cur.name:"Todos los productos")+' '+(ui.catsOpen?"▴":"▾")+'</span></button>'+
-     '<nav class="cat-list'+(ui.catsOpen?"":" closed")+'" aria-label="Categorías"><h2>Categorías</h2>'+sideNav()+'</nav></aside>';
+  h+='<div class="shop-grid">';
   h+='<div class="main-col"><label class="search">'+ICON.search+'<input id="q" type="search" placeholder="Buscar productos o aromas" value="'+esc(ui.q)+'" aria-label="Buscar"></label>';
   h+='<div id="results">'+renderResults()+'</div></div></div>';
   h+=renderInfo();
@@ -973,8 +972,7 @@ function renderInfo(){
   return '<section class="info" id="info">'+
    '<div class="info-box"><h3>Cómo comprar</h3><ol class="steps"><li>Elegí productos, aroma y cantidad, y sumalos al carrito.</li><li>Enviá el pedido por WhatsApp desde el carrito.</li><li>Te confirmamos el pedido y coordinamos pago y entrega.</li></ol><p class="small muted" style="margin:0">Lo que está a pedido queda listo '+esc(plazo())+' después de confirmar tu pedido y se abona al confirmarlo.'+(Number(s.sena)?' Los souvenirs se confirman con una seña del '+Number(s.sena)+' %.':'')+'</p></div>'+
    '<div class="info-box"><h3>Entregas</h3><p class="muted" style="margin:0">'+esc(s.envio)+'</p><ul>'+s.entregas.map(function(e){return '<li>'+esc(e.label)+'</li>'}).join("")+'</ul>'+(s.direccion?'<p class="small" style="margin:0">Showroom: <strong>'+esc(s.direccion)+'</strong></p>':'')+'</div>'+
-   '<div class="info-box"><h3>Pagos y contacto</h3><ul>'+s.pagos.map(function(p){var sb=pagoSub(p);return '<li><strong>'+esc(pagoShort(p))+'</strong>'+(sb?' · <span class="muted">'+esc(sb)+'</span>':'')+'</li>'}).join("")+'</ul><p class="small muted" style="margin:0">'+esc(s.showroom)+'</p><p class="small" style="margin:0">WhatsApp <strong class="num">'+esc(s.whatsappDisplay)+'</strong></p><button class="btn sm" data-act="mispedidos" style="justify-self:start">Mis pedidos</button></div>'+
-   (M().enabled?'<div class="info-box"><h3>Venta por mayor</h3>'+wsCondHTML()+'<button class="btn sm" data-act="wsopen" style="justify-self:start">'+(wsOn()?'Ver mi acceso mayorista':'Ingresar como mayorista')+'</button></div>':'')+
+   '<div class="info-box"><h3>Pagos y contacto</h3><ul>'+s.pagos.map(function(p){return '<li>'+esc(pagoShort(p))+'</li>'}).join("")+'</ul><p class="small" style="margin:0">WhatsApp <strong class="num">'+esc(s.whatsappDisplay)+'</strong></p></div>'+
    '</section>';
 }
 
@@ -992,7 +990,7 @@ function renderModal(){
    '</div><div class="pd-info">'+
    '<div><div class="small muted">'+esc(catPath(p.cat))+' · '+esc(p.sku)+'</div><h2>'+esc(p.name)+'</h2>'+shareHTML(p)+'</div>'+
    qpNote(p)+'<div class="pd-price">'+fmt(unitPrice(p,m.variant,m.extras)*(aromas.length?Math.max(1,aqTotal(m)):m.qty))+((aromas.length?aqTotal(m):m.qty)>1?' <span class="small muted">('+fmt(unitPrice(p,m.variant,m.extras))+' c/u)</span>':'')+(wsOn()&&noWs(p)?' <span class="st hid">No se vende por mayor · precio minorista</span>':'')+(wsOn()&&!noWs(p)?(function(){var rr=unitPrice(p,m.variant,m.extras,false),ww=unitPrice(p,m.variant,m.extras,true),dp=dPct(rr,ww);return ' <span class="st ord">Precio mayorista'+(dp?' · '+dp+' % de descuento':'')+'</span>'+(dp?'<div class="small muted" style="font-weight:400">Precio minorista: <s>'+fmt(rr)+'</s> c/u</div>':'')})():'')+'</div>'+
-   (p.desc&&String(p.desc).trim()?'<div class="pdesc">'+tipsHTML(p.desc)+'</div>':'')+kitHTML(p)+(tipsCat(p._base?p._base.cat:p.cat)?tipsBox(tipsCat(p._base?p._base.cat:p.cat),false):'');
+   (p.desc&&String(p.desc).trim()?'<div class="pdesc">'+tipsHTML(p.desc)+'</div>':'')+kitHTML(p);
   if(p.byWeight){var bw=p.byWeight,g=bwGrams(p,m.variant),vl=velasPeso();
     h+='<div class="field"><span class="lbl">Cantidad de cera</span><div class="small muted">El precio depende de los gramos de cera. Poné los gramos que lleva tu envase'+(vl.length?' o elegí tu vela':'')+' y se calcula solo.</div>'+
       '<div class="g2" style="align-items:end">'+(vl.length?'<div class="field"><label for="bw-vela">Mi vela es</label><select id="bw-vela" class="input"><option value="">Elegí el modelo</option>'+vl.map(function(x){return '<option value="'+x.g+'"'+(x.g===g&&m.bwVela===x.n?" selected":"")+'>'+esc(x.n)+' · '+x.g+' g</option>'}).join("")+'</select></div>':'')+
@@ -1032,7 +1030,6 @@ function renderModal(){
     var av=Math.max(0,stockOf(p,m.variant,m.aroma)-inCart),now=Math.min(m.qty,av),sp={now:now,ord:m.qty-now};
     if(!canOrder(p)&&sp.ord){avTxt=av?"Solo quedan "+av:"Sin stock";avCls="out"}else{avTxt=splitTxt(sp);avCls=sp.ord?(sp.now?"low":"ord"):"ok"}}
   if(!aromas.length)h+='<div class="field"><span class="lbl">Cantidad'+(p.min>1?' · mínimo '+esc(p.min):'')+'</span><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="qty"><button data-q="-1" aria-label="Menos">−</button><span>'+m.qty+'</span><button data-q="1" aria-label="Más">+</button></div><span class="stockline '+avCls+'">'+esc(avTxt)+'</span></div></div>';
-  if(canOrder(p))h+='<div class="small muted" style="background:var(--soft,rgba(0,0,0,.04));border-radius:10px;padding:10px 12px">'+esc(plazoNote(p))+'</div>';
   if(m.err)h+='<div class="err">'+esc(m.err)+'</div>';
   h+='<button class="btn primary" data-act="add"'+(st==="out"?" disabled":"")+'>'+(st==="out"?"Sin stock por ahora":"Agregar al carrito")+'</button>';
   if(st==="out")h+='<a class="btn" href="'+waLink("Hola! Quería consultar por "+p.name+" ("+p.sku+"), que figura sin stock.")+'" target="_blank" rel="noopener">Consultar por WhatsApp</a>';
