@@ -1632,6 +1632,7 @@ function publish(msg){
 app.addEventListener("click",function(ev){
   var t=ev.target.closest("[data-bxsize],[data-bxadd],[data-bxrm],[data-bxtog],[data-kx],[data-bszx],[data-bstx],[data-pg],[data-qz],[data-asearch],[data-ainfo],[data-fqdel],[data-fx],[data-aq],[data-zoom],[data-zph],[data-pnav],[data-act],[data-cat],[data-tog],[data-cprod],[data-cphx],[data-open],[data-photo],[data-variant],[data-q],[data-lq],[data-rm],[data-tab],[data-edit],[data-dup],[data-askdel],[data-del],[data-phx],[data-phf],[data-phc],[data-pgx],[data-pgf],[data-pgc],[data-vphx],[data-svphx],[data-vx],[data-am],[data-ag],[data-sm],[data-sd],[data-rx],[data-cup],[data-cdown],[data-cadd],[data-caskdel],[data-cdel],[data-gdel],[data-adel],[data-aadd],[data-xoadd],[data-xox],[data-xq],[data-xdel],[data-edel],[data-asksdel],[data-sdel],[data-sadd]");
   if(!t)return;
+  var lk=ev.target.closest("a[href]");if(lk&&lk!==t&&t.contains(lk)&&!lk.hasAttribute("data-act"))return;
   var d=t.dataset;
   if((d.act==="closemodal"||d.act==="wsclose")&&ev.target.closest("[data-stop]")&&!ev.target.closest(".closex"))return;
   if(t.id==="sendwa")return;
