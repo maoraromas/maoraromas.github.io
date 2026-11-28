@@ -328,7 +328,10 @@ textarea.input{resize:vertical;min-height:70px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:51;display:flex;flex-direction:column;box-shadow:var(--shadow);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
 .drawer-head h2{font-size:26px}
-.drawer-body{flex:1;overflow:auto;padding:14px 16px;display:grid;gap:14px;align-content:start}
+.drawer-body{flex:0 0 auto;padding:14px 16px;display:grid;gap:14px;align-content:start}
+.drawer{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.drawer-head{position:sticky;top:0;background:var(--surface);z-index:3}
+.drawer-foot{margin-top:auto}
 .drawer-foot{border-top:1px solid var(--line);padding:14px 16px;display:grid;gap:10px}
 .line{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .line .mini{width:52px;height:52px;border-radius:8px;overflow:hidden;background:var(--sand);display:grid;place-items:center}
@@ -727,12 +730,12 @@ function toast(msg){var el=document.getElementById("toast");if(!el){el=document.
 
 /* ---------- render root ---------- */
 function render(){render0();try{refreshSendLink()}catch(e){}}
-function render0(){SVC={};CINFO=null;var dbx=document.querySelector(".drawer-body"),dbs=dbx?dbx.scrollTop:0;
+function render0(){SVC={};CINFO=null;var dbx=document.querySelector(".drawer"),dbs=dbx?dbx.scrollTop:0;
   var md=document.querySelector(".overlay .modal"),ap=document.querySelector(".apick"),keep=ui.modal&&md&&md.getAttribute("data-pid")===ui.modal.pid?{m:md.scrollTop,a:ap?ap.scrollTop:0}:null;
   if(ui.view==="panel"&&ui.admin){app.innerHTML=renderPanel();}
   else{app.innerHTML=renderStore()+renderModal()+renderCart()+renderWsModal()+renderAdded()+renderDone()+renderMisPed()+renderVerPed()+renderRevForm()+renderArrep();
     if(keep){var md2=document.querySelector(".overlay .modal"),ap2=document.querySelector(".apick");if(md2)md2.scrollTop=keep.m;if(ap2)ap2.scrollTop=keep.a}}
-  if(dbs){var dbx2=document.querySelector(".drawer-body");if(dbx2)dbx2.scrollTop=dbs}
+  if(dbs){var dbx2=document.querySelector(".drawer");if(dbx2)dbx2.scrollTop=dbs}
   bindAfter();
 }
 
@@ -1105,16 +1108,24 @@ function renderVerPed(){var v=ui.verPed;if(!v)return "";var sn=v.sn,b='<div clas
 function openPedidoFromURL(){var q;try{q=new URLSearchParams(location.search)}catch(e){return}var n=q.get("pedido"),t=q.get("t");if(!n||!t||!PEDIDOS_URL||!window.fetch)return;ui.verPed={loading:true,code:n};render();
   fetch(PEDIDOS_URL+"?pedido="+encodeURIComponent(n)+"&t="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){ui.verPed={code:n,sn:j&&j.ok?j.pedido:null};if(j&&j.ok){var L=LS.get("maor-pedidos",[]);if(Array.isArray(L)&&!L.some(function(x){return x&&x.code===j.pedido.code})){L.unshift(j.pedido);LS.set("maor-pedidos",L.slice(0,30))}else saveSnap(j.pedido)}render()},function(){ui.verPed={code:n,sn:null};render()})}
 function starsTxt(n){n=Math.max(0,Math.min(5,Math.round(Number(n)||0)));return '<span class="stars" aria-label="'+n+' de 5 estrellas">'+"★★★★★".slice(0,n)+'<span style="color:#e2d9c6">'+"★★★★★".slice(n)+'</span></span>'}
-function revList(){return (S.settings.reviews||[]).filter(function(r){return r&&r.visible!==false&&String(r.texto||"").trim()})}
+var WEBREV=[];
+function revList(){var a=(S.settings.reviews||[]).filter(function(r){return r&&r.visible!==false&&String(r.texto||"").trim()}),seen={};a.forEach(function(r){seen[aNorm(r.texto).slice(0,60)+"|"+aNorm(r.nombre)]=1});return WEBREV.filter(function(r){return r&&String(r.texto||"").trim()&&!seen[aNorm(r.texto).slice(0,60)+"|"+aNorm(r.nombre)]}).concat(a)}
+function loadWebRevs(){if(!PEDIDOS_URL||!window.fetch)return;fetch(PEDIDOS_URL+"?resenas=1").then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&Array.isArray(j.resenas)){WEBREV=j.resenas;if(ui.view!=="panel")render()}},function(){})}
+function postRev(){var f=ui.revForm||{},er=!String(f.txt||"").trim()?"Escribí tu opinión.":!String(f.nombre||cart.nombre||"").trim()?"Escribí tu nombre.":"";var e=document.getElementById("rf-err");if(er){if(e){e.textContent=er;e.hidden=false}return}
+  if(f.sending)return;f.sending=true;render();
+  var body={tipo:"resena",estrellas:f.n||5,texto:String(f.txt).trim(),nombre:String(f.nombre||cart.nombre||"").trim(),loc:String(f.loc||cart.loc||"").trim(),producto:String(f.prod||"").trim(),web:f.hp||""};
+  fetch(PEDIDOS_URL,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){WEBREV.unshift({estrellas:body.estrellas,texto:body.texto,nombre:body.nombre,loc:body.loc,producto:body.producto});ui.revForm=null;render();toast("¡Gracias! Tu reseña ya está publicada");var rs=document.getElementById("resenas");if(rs)rs.scrollIntoView({behavior:"smooth"})}else{f.sending=false;f.fail=j&&j.error==="links"?"Sacá los links de la reseña y probá de nuevo.":"No se pudo publicar. Probá de nuevo o mandala por WhatsApp.";render()}},function(){f.sending=false;f.fail="No se pudo publicar. Probá de nuevo o mandala por WhatsApp.";render()})}
 function revCard(r){return '<div class="rev">'+starsTxt(r.estrellas||5)+'<p>“'+esc(r.texto)+'”</p><div class="small muted"><b style="color:var(--ink)">'+esc(r.nombre||"Cliente")+'</b>'+(r.loc?' · '+esc(r.loc):'')+(r.producto?' · '+esc(r.producto):'')+'</div></div>'}
 function revSection(){var L=revList();return '<section class="section" id="resenas"><div class="sec-head"><h2>Lo que dicen nuestros clientes</h2><button class="link" data-act="revform">Dejá tu reseña</button></div>'+(L.length?'<div class="revs">'+L.slice(0,9).map(revCard).join("")+'</div>':'<div class="empty">¿Ya nos compraste? Contanos qué te pareció: <button class="link" data-act="revform">dejá tu reseña</button>.</div>')+'</section>'}
 function revForProd(p){var b=p&&p._base?p._base:p,n=String(b&&b.name||"").toLowerCase();if(!n)return "";var L=revList().filter(function(r){var x=String(r.producto||"").toLowerCase();return x&&(x===n||x.indexOf(n)>=0||n.indexOf(x)>=0)});if(!L.length)return "";return '<div class="related"><h3>Reseñas</h3><div class="revs">'+L.slice(0,4).map(revCard).join("")+'</div></div>'}
-function renderRevForm(){if(!ui.revForm)return "";var f=ui.revForm;return '<div class="overlay center" data-act="rfclose"><div class="modal" style="max-width:480px" role="dialog" aria-modal="true" aria-label="Dejá tu reseña" data-stop="1"><button class="iconbtn closex" data-act="rfclose" aria-label="Cerrar">'+ICON.close+'</button><div style="padding:22px;display:grid;gap:12px"><h2 style="font-size:28px;margin:0">Dejá tu reseña</h2><p class="small muted" style="margin:0">Nos llega por WhatsApp y la publicamos en la tienda.</p>'+
+function renderRevForm(){if(!ui.revForm)return "";var f=ui.revForm;return '<div class="overlay center" data-act="rfclose"><div class="modal" style="max-width:480px" role="dialog" aria-modal="true" aria-label="Dejá tu reseña" data-stop="1"><button class="iconbtn closex" data-act="rfclose" aria-label="Cerrar">'+ICON.close+'</button><div style="padding:22px;display:grid;gap:12px"><h2 style="font-size:28px;margin:0">Dejá tu reseña</h2><p class="small muted" style="margin:0">'+(PEDIDOS_URL?'Se publica en la tienda apenas la enviás.':'Nos llega por WhatsApp y la publicamos en la tienda.')+'</p>'+
   '<div class="field"><span class="lbl">¿Cuántas estrellas?</span><div class="starpick">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="'+(n<=f.n?"on":"")+'" data-act="rfstar" data-n="'+n+'" aria-label="'+n+' estrellas">★</button>'}).join("")+'</div></div>'+
   '<div class="field"><label for="rf-txt">Tu opinión *</label><textarea id="rf-txt" class="input" rows="4" data-rf2="txt" placeholder="¿Qué compraste? ¿Qué te pareció?">'+esc(f.txt||"")+'</textarea></div>'+
   '<div class="field"><label for="rf-prod">Producto (opcional)</label><input id="rf-prod" class="input" data-rf2="prod" value="'+esc(f.prod||"")+'"></div>'+
   '<div class="g2" style="gap:10px"><div class="field"><label for="rf-nombre">Nombre *</label><input id="rf-nombre" class="input" data-rf2="nombre" value="'+esc(f.nombre||cart.nombre||"")+'"></div><div class="field"><label for="rf-loc">Localidad</label><input id="rf-loc" class="input" data-rf2="loc" value="'+esc(f.loc||cart.loc||"")+'"></div></div>'+
-  '<div id="rf-err" class="err" hidden></div><a class="btn primary" id="rfsend" role="button" tabindex="0" target="_blank" rel="noopener">Enviar reseña por WhatsApp</a></div></div></div>'}
+  '<input type="text" data-rf2="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'+
+  (PEDIDOS_URL?'<div id="rf-err" class="err"'+(f.fail?'':' hidden')+'>'+esc(f.fail||"")+'</div><button type="button" class="btn primary" data-act="rfpost"'+(f.sending?' disabled':'')+'>'+(f.sending?'Publicando…':'Publicar reseña')+'</button>'+(f.fail?'<a class="btn" id="rfsend" role="button" tabindex="0" target="_blank" rel="noopener">Mandarla por WhatsApp</a>':'')
+   :'<div id="rf-err" class="err" hidden></div><a class="btn primary" id="rfsend" role="button" tabindex="0" target="_blank" rel="noopener">Enviar reseña por WhatsApp</a>')+'</div></div></div>'}
 function revText(){var f=ui.revForm||{};return "¡Hola "+S.settings.brand+"! Les dejo mi reseña:\n\n"+"★★★★★".slice(0,f.n||5)+" ("+(f.n||5)+"/5)\n“"+String(f.txt||"").trim()+"”\n\nNombre: "+String(f.nombre||cart.nombre||"").trim()+(String(f.loc||"").trim()?"\nLocalidad: "+String(f.loc).trim():"")+(String(f.prod||"").trim()?"\nProducto: "+String(f.prod).trim():"")}
 function renderArrep(){if(!ui.arrep)return "";var f=ui.arrep;return '<div class="overlay center" data-act="arclose"><div class="modal" style="max-width:500px" role="dialog" aria-modal="true" aria-label="Botón de arrepentimiento" data-stop="1"><button class="iconbtn closex" data-act="arclose" aria-label="Cerrar">'+ICON.close+'</button><div style="padding:22px;display:grid;gap:12px"><h2 style="font-size:28px;margin:0">Botón de arrepentimiento</h2>'+
   '<p class="small" style="margin:0">Podés arrepentirte de tu compra dentro de los <b>10 días corridos</b> desde que la recibiste, sin dar motivos y sin costo (Ley 24.240 de Defensa del Consumidor, art. 34). El producto tiene que estar sin uso y en su envoltorio original. Te respondemos dentro de las 24 horas con el número de trámite.</p><p class="small muted" style="margin:0">No aplica a productos hechos a medida o personalizados para vos (souvenirs con nombre, frases grabadas, aromas o combinaciones especiales).</p>'+
@@ -1749,6 +1760,7 @@ if(d.phc!==undefined){var ed2=ui.editing,ix=+d.phc;queueCrop([ed2.p.photos[ix]],
     case "vpclose":if(t.classList.contains("overlay")&&ev.target.closest("[data-stop]"))break;ui.verPed=null;try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}render();break;
     case "copyvp":if(ui.verPed&&ui.verPed.sn)copyText(ui.verPed.sn.text||"","Detalle copiado");break;
     case "mpmail":(function(){var el=document.getElementById("mp-mail"),m=String(el&&el.value||"").trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){toast("Escribí un mail válido");return}fetch(PEDIDOS_URL+"?mail="+encodeURIComponent(m)).then(function(){toast("Listo. Si hay pedidos con ese mail, te llegan en unos minutos.")},function(){toast("No se pudo enviar. Probá de nuevo en un rato.")})})();break;
+    case "rfpost":postRev();break;
     case "aqset":ui.aq=t.getAttribute("data-v")||"";render();break;
     case "aqclear":ui.aq="";render();var ai=document.getElementById("aq-s");if(ai)ai.focus();break;
     case "addclose":if(t.classList.contains("overlay")&&ev.target.closest("[data-stop]"))break;ui.added=null;render();break;
@@ -1933,7 +1945,7 @@ function trkSearch(){clearTimeout(TRK.qT);TRK.qT=setTimeout(function(){var q=Str
   var B=bxToCart;bxToCart=function(){var sz=bxSize(ui.box.size),n=cart.lines.length;B.apply(this,arguments);try{if(cart.lines.length>n)trkEv("box-al-carrito",sz?sz.name:"")}catch(e){}};
   document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[href*='wa.me']");if(!a)return;try{trkEv(a.id==="sendwa"?"pedido-whatsapp":"consulta-whatsapp","")}catch(e){}},true);
 })();
-render();openFromHash();openPedidoFromURL();setTimeout(retryRegs,1500);
+render();openFromHash();openPedidoFromURL();setTimeout(retryRegs,1500);loadWebRevs();
 whenClaude(function(){
   var C=window.claude;
   Promise.all([C.use("user"),C.use("artifact"),C.use("db")]).then(function(r){
