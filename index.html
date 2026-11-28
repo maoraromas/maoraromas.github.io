@@ -133,6 +133,19 @@ h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;text-wrap
 .subnav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
 .subnav button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .subnav button.on{background:var(--olive-soft);color:var(--ink)}
+.subnav .subcat-btn b{font-weight:800}
+.subcats{border-bottom:1px solid var(--line);background:var(--surface);box-shadow:0 10px 24px rgba(80,62,36,.08)}
+.subcats .wrap{padding-block:12px 16px;display:grid;gap:12px;max-height:70vh;overflow-y:auto}
+.subcats button{border:0;background:none;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.subcats .ccount{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+.subcats .sc-all{justify-self:start;font-weight:700;padding:7px 14px;border-radius:999px;background:var(--sand)}
+.subcats .sc-all.on,.subcats .sc-top.on,.subcats .sc-subs button.on{background:var(--olive-soft)}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 18px}
+.sc-col{display:grid;gap:2px;align-content:start;padding:4px 0}
+.sc-top{font-weight:800;font-size:15px;padding:5px 8px;border-radius:8px}
+.sc-subs{display:grid;gap:0}
+.sc-subs button{font-size:14px;color:var(--muted);padding:4px 8px 4px 16px;border-radius:8px}
+.sc-subs button:hover,.sc-top:hover{background:var(--sand);color:var(--ink)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .acard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
 .acard h3{font-size:22px}.acard p{margin:0;color:var(--ink)}
@@ -584,7 +597,9 @@ function faqPage(){var f=S.settings.faq||[];
   var h='<section class="section"><h1 class="cat-title">Preguntas frecuentes</h1></section><section class="faq">'+(f.length?f.map(function(x){return '<details class="faqi"><summary>'+esc(x.q)+'</summary><div>'+tipsHTML(faqText(x.a))+'</div></details>'}).join(""):'<div class="empty">Todavía no hay preguntas cargadas.</div>')+'</section>';
   h+='<section class="section"><div class="info-box" style="max-width:520px"><h3>¿Te quedó alguna duda?</h3><p class="muted" style="margin:0">Escribinos y te respondemos.</p><a class="btn primary" href="https://wa.me/'+esc(S.settings.whatsapp)+'" target="_blank" rel="noopener">'+ICON.wa+' Escribir por WhatsApp</a></div></section>';
   return h}
-function subnav(){var pg=ui.page||"";return '<nav class="subnav" aria-label="Secciones"><div class="wrap">'+[["","Tienda"]].concat(BX().enabled&&boxProd()?[["box","Armá tu box"]]:[]).concat([["aromas","Guía de aromas"],["faq","Preguntas frecuentes"]]).map(function(x){return '<button data-pg="'+x[0]+'" class="'+(pg===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></nav>'}
+function subnav(){var pg=ui.page||"",cur=!pg&&ui.cat?cat(ui.cat):null;var h='<nav class="subnav" aria-label="Secciones"><div class="wrap"><button data-act="subcats" class="subcat-btn'+(!pg?" on":"")+'" aria-expanded="'+(ui.subCats?"true":"false")+'">Categorías'+(cur?': <b>'+esc(cur.name)+'</b>':'')+' <span aria-hidden="true">'+(ui.subCats?"▴":"▾")+'</span></button>'+(BX().enabled&&boxProd()?[["box","Armá tu box"]]:[]).concat([["aromas","Guía de aromas"],["faq","Preguntas frecuentes"]]).map(function(x){return '<button data-pg="'+x[0]+'" class="'+(pg===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></nav>';
+  if(ui.subCats){h+='<div class="subcats"><div class="wrap"><button class="sc-all'+(!pg&&!ui.cat?" on":"")+'" data-cat="">Todos los productos <span class="ccount">'+visibleProducts().length+'</span></button><div class="sc-grid">'+kids(null).filter(function(k){return catShown(k.id)}).map(function(k){var sub=kids(k.id).filter(function(x){return catShown(x.id)});return '<div class="sc-col"><button class="sc-top'+(ui.cat===k.id&&!pg?" on":"")+'" data-cat="'+esc(k.id)+'">'+esc(k.name)+' <span class="ccount">'+countIn(k.id)+'</span></button>'+(sub.length?'<div class="sc-subs">'+sub.map(function(x){return '<button class="'+(ui.cat===x.id&&!pg?"on":"")+'" data-cat="'+esc(x.id)+'">'+esc(x.name)+'</button>'}).join("")+'</div>':'')+'</div>'}).join("")+'</div></div></div>'}
+  return h}
 /* productos relacionados: complementos (refill, accesorios) y parecidos de la misma categoría */
 function relatedFor(p){var top=topOf(p.cat),vis=visibleProducts().filter(function(x){return baseId(x.id)!==baseId(p.id)}),out=[],seen={};
   function add(x){if(x&&!seen[x.id]&&out.length<4){seen[x.id]=1;out.push(x)}}
@@ -734,7 +749,7 @@ function treeHTML(pid,depth){
       (hasKids&&open?treeHTML(c.id,depth+1):'')+'</li>';
   }).join("")+'</ul>';
 }
-function selectCat(id){ui.page=null;ui.ret=null;
+function selectCat(id){ui.page=null;ui.ret=null;ui.subCats=false;
   ui.cat=id||null;ui.q="";
   if(id){var c=cat(id),g=0;while(c&&g<12){ui.open[c.id]=true;c=cat(c.parent);g++}}
   ui.catsOpen=false;render();
@@ -1576,7 +1591,7 @@ if(d.bxtog){var stp=(BX().steps||[]).map(function(s){return s.id});var cur=ui.bo
 if(d.kx!==undefined){ui.editing.p.kitItems.splice(+d.kx,1);render();return}
 if(d.bszx!==undefined){BX().sizes.splice(+d.bszx,1);mark();render();return}
 if(d.bstx!==undefined){BX().steps.splice(+d.bstx,1);mark();render();return}
-if(d.pg!==undefined){ui.ret=ui.modal?{modal:ui.modal,page:ui.page,cat:ui.cat,q:ui.q,y:window.scrollY}:null;ui.page=d.pg||null;ui.modal=null;render();window.scrollTo(0,0);return}
+if(d.pg!==undefined){ui.subCats=false;ui.ret=ui.modal?{modal:ui.modal,page:ui.page,cat:ui.cat,q:ui.q,y:window.scrollY}:null;ui.page=d.pg||null;ui.modal=null;render();window.scrollTo(0,0);return}
 if(d.qz){var qp=d.qz.split("|"),Q=QUIZ.filter(function(x){return x.k===qp[0]})[0];if(Q.multi){var arr=ui.quiz.ans[Q.k]=ui.quiz.ans[Q.k]||[];var ix=arr.indexOf(qp[1]);if(ix>=0)arr.splice(ix,1);else{arr.push(qp[1]);if(arr.length>Q.multi)arr.shift()}}else{ui.quiz.ans[Q.k]=qp[1];ui.quiz.step++}render();var qe=document.getElementById("quiz");if(qe&&qe.getBoundingClientRect().top<0)qe.scrollIntoView({behavior:"smooth"});return}
 if(d.asearch){ui.ret=null;ui.page=null;ui.cat=null;ui.q=d.asearch;render();var rr=document.querySelector(".main-col");if(rr)window.scrollTo({top:Math.max(0,rr.offsetTop-80),behavior:"smooth"});return}
 if(d.ainfo&&ui.modal){ui.modal.ainfo=ui.modal.ainfo===d.ainfo?null:d.ainfo;render();return}
@@ -1639,6 +1654,7 @@ if(d.phc!==undefined){var ed2=ui.editing,ix=+d.phc;queueCrop([ed2.p.photos[ix]],
     case "wslogin":wsLogin();break;
     case "rmcover":delete S.settings.cover;mark();render();break;
     case "togglecats":ui.catsOpen=!ui.catsOpen;render();break;
+    case "subcats":ui.subCats=!ui.subCats;render();break;
     case "cart":ui.cartOpen=true;render();refreshSendLink();break;
     case "closecart":ui.cartOpen=false;render();break;
     case "closemodal":ui.modal=null;render();break;
