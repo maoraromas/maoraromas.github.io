@@ -687,10 +687,14 @@ function relatedHTML(p){var r=relatedFor(p);if(!r.length)return "";
 /* ---------- combo x3 velas navideñas de molde ---------- */
 function cbCombo(){return (S.settings.combos||[]).filter(function(c){return c&&c.on!==false&&/navidad/i.test(c.nombre||"")&&c.skus&&c.skus.length&&!c.req})[0]||null}
 function cbProds(){var c=cbCombo();if(!c)return [];var ids=descIds("nav-molde");return S.products.filter(function(p){return p.visible!==false&&(ids.indexOf(p.cat)>=0||(p.also&&ids.indexOf(p.also)>=0))&&c.skus.indexOf(String(p.sku||"").toUpperCase())>=0})}
+function cbVGroups(p){var vs=liveV(p).map(function(v){return v.name});if(!vs.length)return [];var COL=/verde|rojo|natural|marr|blanc|negr|dorad|rosa|azul|gris|beige|chocolate|moka/i;
+  if(vs.every(function(n){return n.indexOf(" · ")>0})){var a=[],b=[];vs.forEach(function(n){var i=n.lastIndexOf(" · "),x=n.slice(0,i),y=n.slice(i+3);if(a.indexOf(x)<0)a.push(x);if(b.indexOf(y)<0)b.push(y)});return [{k:"t",lbl:"Tamaño",o:a},{k:"c",lbl:COL.test(b.join(" "))?"Color":"Opción",o:b}]}
+  return [{k:"v",lbl:vs.every(function(n){return COL.test(n)})?"Color":"Modelo",o:vs}]}
 function cbMin(){var c=cbCombo();return c?(Number(c.min)||3):3}
 function cbRender(){var m=document.querySelector(".cbmodal"),y=m?m.scrollTop:0;render();var m2=document.querySelector(".cbmodal");if(m2)m2.scrollTop=y}
-function cbAdd(pid){var C=ui.combo,p=prod(pid);if(!C||!p)return;var ve=document.getElementById("cbv-"+pid),ae=document.getElementById("cba-"+pid);var v=ve?ve.value:"",a=ae?ae.value:"";
-  if(liveV(p).length&&!v){C.err="En "+p.name+": elegí "+(p.optLabel||"el modelo").toLowerCase()+".";cbRender();return}
+function cbAdd(pid){var C=ui.combo,p=prod(pid);if(!C||!p)return;var ae=document.getElementById("cba-"+pid),a=ae?ae.value:"",gs=cbVGroups(p),val={},miss="";gs.forEach(function(g){var e=document.getElementById("cb"+g.k+"-"+pid);val[g.k]=e?e.value:"";if(!val[g.k]&&!miss)miss=g.lbl.toLowerCase()});
+  if(miss){C.err="En "+p.name+": elegí "+(miss==="color"?"el color":miss==="tamaño"?"el tamaño":"el "+miss)+".";cbRender();return}
+  var v=gs.length===2?val.t+" · "+val.c:(gs.length?val.v:"");if(gs.length&&!liveV(p).some(function(x){return x.name===v})){C.err="En "+p.name+": esa combinación no está disponible.";cbRender();return}
   if(aromasFor(p).length&&!a){C.err="En "+p.name+": elegí "+DW(p).el+".";cbRender();return}
   C.picks.push({pid:pid,v:v,a:a});C.err="";cbRender()}
 function cbToCart(){var C=ui.combo;if(!C)return;if(C.picks.length<cbMin()){C.err="Elegí al menos "+cbMin()+" velas.";cbRender();return}
@@ -706,7 +710,7 @@ function renderCombo(){var C=ui.combo;if(!C)return "";var c=cbCombo(),mn=cbMin()
     '<button class="btn primary" data-act="cbcart"'+(C.picks.length<mn?' disabled':'')+'>Agregar combo al carrito</button></div>';
   h+='<div class="cblist">'+ps.map(function(p){var img=p.photos&&p.photos.length?'<img src="'+p.photos[0]+'" alt="" loading="lazy">':glyph(p);var vs=liveV(p);
     return '<div class="cbrow"><span class="ph" style="background:'+tintOf(p.cat)+'">'+img+'</span><div class="cbinfo"><b>'+esc(p.name)+'</b><span class="small muted">'+(vs.length>1?'desde ':'')+fmt(minPrice(p))+'</span>'+
-      (vs.length?'<select class="input" id="cbv-'+esc(p.id)+'" aria-label="'+esc(p.optLabel||"Modelo")+'"><option value="">Elegí '+esc((p.optLabel||"modelo").toLowerCase())+'…</option>'+vs.map(function(v){return '<option value="'+esc(v.name)+'">'+esc(v.name)+' · '+fmt(unitPrice(p,v.name,[]))+'</option>'}).join("")+'</select>':'')+
+      cbVGroups(p).map(function(g){var two=cbVGroups(p).length===2;return '<select class="input" id="cb'+g.k+'-'+esc(p.id)+'" aria-label="'+esc(g.lbl)+'"><option value="">Elegí '+(g.lbl==="Color"?"el color":g.lbl==="Tamaño"?"el tamaño":"el "+g.lbl.toLowerCase())+'…</option>'+g.o.map(function(o){var pr="";if(g.k==="v")pr=' · '+fmt(unitPrice(p,o,[]));else if(g.k==="t"){var vv=liveV(p).filter(function(x){return x.name.indexOf(o+" · ")===0})[0];if(vv)pr=' · '+fmt(unitPrice(p,vv.name,[]))}return '<option value="'+esc(o)+'">'+esc(o)+pr+'</option>'}).join("")+'</select>'}).join("")+
       aromaSelect(p,"",'id="cba-'+esc(p.id)+'"')+'<button class="btn sm" data-act="cbadd" data-cbp="'+esc(p.id)+'">+ Agregar</button></div></div>'}).join("")+'</div>';
   return h+'</div></div></div>'}
 /* compartir */
@@ -1134,7 +1138,7 @@ function payInfoHTML(c){var s=S.settings,m=s.mp||{},pg=c.pago,h='',dir=s.direcci
   return h+'<div class="small muted">Esperá que te confirmemos el pedido antes de pagar y mandanos el comprobante por WhatsApp.</div>'}
 function mpBox(){if(!cart.pago)return "";return '<div class="info-box" style="padding:12px;gap:6px"><strong>'+esc(pagoShort(cart.pago))+'</strong>'+payInfoHTML(payCtx())+'</div>'}
 function orderSnap(){var c=payCtx(),ent=S.settings.entregas.filter(function(e){return e.id===cart.entrega})[0],cs=splitLines(cart.lines);return {code:orderCode(),fecha:new Date().toISOString(),text:orderText(),ctx:c,pago:cart.pago||"",entrega:ent?ent.label:"",nombre:cart.nombre||"",email:String(cart.email||"").trim(),items:cart.lines.map(function(l,i){var p=prod(l.pid);if(!p)return null;var det=[];if(l.variant)det.push(l.variant);if(l.aroma)det.push(l.aroma);(l.extras||[]).forEach(function(e){det.push("+ "+exLabel(e))});if(l.gift)det.push("Para regalo");if(p._sv)det.unshift("Souvenir");var vv=((p._base||p).variants||[]).filter(function(x){return x&&x.name===l.variant})[0];return {n:p.name,q:l.qty,d:det.join(" · "),st:splitTxt(cs[i]),pr:lineAmt(p,l),sku:(vv&&vv.sku)||p.sku||"",v:l.variant||"",a:l.aroma||""}}).filter(Boolean)}}
-var BUILD="20261128131948";
+var BUILD="20261128132048";
 function checkUpdate(){if(!/github\.io$/.test(location.hostname)||!window.fetch)return;try{var k="maor-upd";if(sessionStorage.getItem(k)&&Date.now()-sessionStorage.getItem(k)<60000)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var\sBUILD="(\w+)"/);if(m&&m[1]!==BUILD&&!ui.cartOpen&&!ui.modal&&!ui.wsModal){sessionStorage.setItem(k,Date.now());location.reload()}},function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(checkUpdate,500)});setTimeout(checkUpdate,3000);
 var PEDIDOS_URL="https://script.google.com/macros/s/AKfycbyOUJQELcegrE5KkzjEfb5j956dxRnMHof8ERbMCvW-144EpMXkasZ4tKW86E4lzM1F/exec";
