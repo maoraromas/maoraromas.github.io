@@ -134,6 +134,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:600;line-height:1.15;text-wrap
 .subnav button{border:0;background:none;padding:7px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .subnav button.on{background:var(--olive-soft);color:var(--ink)}
 .subnav .subcat-btn b{font-weight:800}
+.rev,.rev p,.rev div{min-width:0;overflow-wrap:anywhere;word-break:break-word}.revs{min-width:0}
 .subnav button.subback{color:var(--olive);font-weight:700;border:1px solid var(--line);background:var(--surface)}
 .aq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.aq-chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}.aq-chips button:hover{border-color:var(--olive)}.aq-chips button.on{background:var(--olive);border-color:var(--olive);color:#fff}
 .subcats{border-bottom:1px solid var(--line);background:var(--bg);box-shadow:0 12px 28px rgba(80,62,36,.10)}
@@ -1085,7 +1086,7 @@ function payInfoHTML(c){var s=S.settings,m=s.mp||{},pg=c.pago,h='',dir=s.direcci
   return h+'<div class="small muted">Esperá que te confirmemos el pedido antes de pagar y mandanos el comprobante por WhatsApp.</div>'}
 function mpBox(){if(!cart.pago)return "";return '<div class="info-box" style="padding:12px;gap:6px"><strong>'+esc(pagoShort(cart.pago))+'</strong>'+payInfoHTML(payCtx())+'</div>'}
 function orderSnap(){var c=payCtx(),ent=S.settings.entregas.filter(function(e){return e.id===cart.entrega})[0],cs=splitLines(cart.lines);return {code:orderCode(),fecha:new Date().toISOString(),text:orderText(),ctx:c,pago:cart.pago||"",entrega:ent?ent.label:"",nombre:cart.nombre||"",email:String(cart.email||"").trim(),items:cart.lines.map(function(l,i){var p=prod(l.pid);if(!p)return null;var det=[];if(l.variant)det.push(l.variant);if(l.aroma)det.push(l.aroma);(l.extras||[]).forEach(function(e){det.push("+ "+exLabel(e))});if(l.gift)det.push("Para regalo");if(p._sv)det.unshift("Souvenir");var vv=((p._base||p).variants||[]).filter(function(x){return x&&x.name===l.variant})[0];return {n:p.name,q:l.qty,d:det.join(" · "),st:splitTxt(cs[i]),pr:unitPrice(p,l.variant,l.extras)*l.qty,sku:(vv&&vv.sku)||p.sku||"",v:l.variant||"",a:l.aroma||""}}).filter(Boolean)}}
-var BUILD="20261128032820";
+var BUILD="20261128035009";
 function checkUpdate(){if(!/github\.io$/.test(location.hostname)||!window.fetch)return;try{var k="maor-upd";if(sessionStorage.getItem(k)&&Date.now()-sessionStorage.getItem(k)<60000)return;fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var\sBUILD="(\w+)"/);if(m&&m[1]!==BUILD&&!ui.cartOpen&&!ui.modal&&!ui.wsModal){sessionStorage.setItem(k,Date.now());location.reload()}},function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(checkUpdate,500)});setTimeout(checkUpdate,3000);
 var PEDIDOS_URL="https://script.google.com/macros/s/AKfycbyOUJQELcegrE5KkzjEfb5j956dxRnMHof8ERbMCvW-144EpMXkasZ4tKW86E4lzM1F/exec";
