@@ -606,13 +606,38 @@ function quizHTML(){var q=ui.quiz,h='<section class="quiz" id="quiz">';
     '<div class="toolbar">'+(q.step?'<button class="btn ghost sm" data-act="quizback">‹ Atrás</button>':'')+(Q.multi?'<button class="btn primary sm" data-act="quiznext"'+((cur||[]).length?'':' disabled')+'>Siguiente ›</button>':'')+'</div>';
   return h+'</section>'}
 function aromasPage(){var h='<section class="section"><h1 class="cat-title">Guía de aromas</h1><p class="muted" style="max-width:60ch;margin:6px 0 0">Online no se puede oler, así que te contamos cómo es cada aroma. Si no sabés por cuál ir, hacé el test y te recomendamos.</p></section>';
-  h+='<section class="section" style="padding-bottom:0"><label class="search" style="max-width:520px">'+ICON.search+'<input id="aq-s" type="search" placeholder="Buscá un aroma por su nombre (ej.: vainilla, lavanda)" value="'+esc(ui.aq||"")+'" aria-label="Buscar aroma" autocomplete="off"></label></section>';
+  h+='<section class="section" style="padding-bottom:0"><label class="search" style="max-width:520px">'+ICON.search+'<input id="aq-s" type="search" placeholder="Buscá por nombre o cómo es (ej.: dulce cítrico, floral, relajante)" value="'+esc(ui.aq||"")+'" aria-label="Buscar aroma" autocomplete="off"></label></section>';
   h+='<div id="aromas-res">'+aromasRes()+'</div>';
   return h}
 function aNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+var ASYN=[[/^dul[cz]|^golos|^postre/,["dulces"],["dulc","dulz","vainill","caramel","golos","postre"]],
+ [/^citri|^acid/,["citricos"],["citric","limon","naranj","pomel","mandarin","lima"]],
+ [/^frut/,["frutas"],["frut"]],[/^flor/,["flores"],["flor"]],
+ [/^mader|^amader|^incien|^sandal|^amb[aá]r/,["maderas"],["mader","incien","sandal","ambar"]],
+ [/^hierb|^herbal|^verde|^menta/,["herbal"],["hierb","herbal","verde","menta"]],
+ [/^limpi/,["limpio","limpieza"],["limpi"]],[/^fresc/,["citricos","limpio","energia"],["fresc"]],
+ [/^relaj|^relax|^descans|^calm|^tranq|^dormir/,["relax"],["relaj","descans","calm","tranq","paz"]],
+ [/^energ|^vital|^despert|^activ/,["energia"],["energ","vital","despiert"]],
+ [/^calid|^calido|^abraz|^acoged|^envolv/,["calidez"],["calid","abraz","acoged","envolv"]],
+ [/^medit|^espirit|^mistic|^yoga/,["espiritual"],["medit","espirit","mistic"]],
+ [/^suav|^delic|^sutil/,["suave"],["suav","delic","sutil"]],[/^intens|^fuert/,["intensa"],["intens"]],
+ [/^living|^comedor|^sala/,["living"],[]],[/^dormit|^pieza|^habitac/,["dormitorio"],[]],[/^bano/,["bano"],[]],[/^cocina/,["cocina"],[]],[/^auto|^coche/,["auto"],[]],[/^ropa|^placard|^roper/,["ropa"],[]],[/^trabaj|^ofici/,["trabajo"],[]]];
+var ASTOP=["y","o","de","del","con","para","el","la","los","las","que","mas","muy","un","una","algo","aroma","aromas","olor"];
+function aScore(a,tok,nameOnly){var n=aNorm(a),f=famOf(a),fn=f?aNorm(f.name):"",i=ainfo(a),d=aNorm(i.d||""),t=i.t||[],sc=0;
+  if(n.indexOf(tok)>=0)sc+=5;if(nameOnly)return sc;if(fn.indexOf(tok)>=0)sc+=3;if(tok.length>=4&&d.indexOf(tok.slice(0,Math.max(4,tok.length-1)))>=0)sc+=1;
+  ASYN.forEach(function(r){if(r[0].test(tok)){if(r[1].some(function(x){return t.indexOf(x)>=0}))sc+=3;if(r[2].some(function(x){return n.indexOf(x)>=0}))sc+=3;else if(r[2].some(function(x){return d.indexOf(x)>=0||fn.indexOf(x)>=0}))sc+=1}});return sc}
 function aromasRes(){var q=aNorm(ui.aq),h="";
-  if(q){var hits=[];S.aromaGroups.forEach(function(g){g.aromas.forEach(function(a){if(aNorm(a).indexOf(q)>=0&&hits.indexOf(a)<0)hits.push(a)})});
-    return '<section class="section"><div class="sec-head"><h2>'+(hits.length?hits.length+' aroma'+(hits.length>1?'s':'')+' con “'+esc(ui.aq.trim())+'”':'Sin resultados')+'</h2><button class="link" data-act="aqclear">Ver todos</button></div>'+(hits.length?'<div class="agrid">'+hits.map(function(a){return aromaCard(a," ")}).join("")+'</div>':'<p class="muted">No encontramos un aroma con ese nombre. Probá con otra palabra o consultanos por WhatsApp.</p>')+'</section>'}
+  if(q){var toks=q.split(/[\s,.;\/+-]+/).filter(function(w){return w&&ASTOP.indexOf(w)<0});if(!toks.length)toks=[q];
+    var all=[];S.aromaGroups.forEach(function(g){g.aromas.forEach(function(a){if(all.indexOf(a)<0)all.push(a)})});
+    var NO=toks.map(function(tk){return tk.length>=3&&!ASYN.some(function(r){return r[0].test(tk)})&&all.some(function(a){return aNorm(a).indexOf(tk)>=0})});var R=all.map(function(a){var per=toks.map(function(tk,ti){return aScore(a,tk,NO[ti])});return {a:a,s:per.reduce(function(x,y){return x+y},0),m:per.filter(function(x){return x>0}).length}}).filter(function(r){return r.m>0});
+    R.sort(function(x,y){return y.m-x.m||y.s-x.s||x.a.localeCompare(y.a)});
+    var full=R.filter(function(r){return r.m===toks.length}),part=toks.length>1?R.filter(function(r){return r.m<toks.length}).slice(0,6):[];
+    var card=function(r){return aromaCard(r.a," ")};
+    h='<section class="section"><div class="sec-head"><h2>'+(full.length?full.length+' aroma'+(full.length>1?'s':'')+' para “'+esc(ui.aq.trim())+'”':(part.length?'No hay uno que tenga todo, pero mirá estos':'Sin resultados'))+'</h2><button class="link" data-act="aqclear">Ver todos</button></div>'+
+      (full.length?'<div class="agrid">'+full.map(card).join("")+'</div>':'')+
+      (part.length?(full.length?'<h3 style="margin:18px 0 8px">También te pueden gustar</h3>':'')+'<div class="agrid">'+part.map(card).join("")+'</div>':'')+
+      (!full.length&&!part.length?'<p class="muted">No encontramos un aroma así. Probá con palabras como <b>dulce</b>, <b>cítrico</b>, <b>floral</b>, <b>fresco</b>, <b>amaderado</b>, <b>relajante</b> o <b>para el baño</b>, o consultanos por WhatsApp.</p>':'')+'</section>';
+    return h}
   h+=quizHTML();
   S.aromaGroups.forEach(function(g){if(!g.aromas.length)return;h+='<section class="section"><div class="sec-head"><h2>'+esc(g.name)+'</h2></div><div class="agrid">'+g.aromas.map(function(a){return aromaCard(a)}).join("")+'</div></section>'});
   return h}
